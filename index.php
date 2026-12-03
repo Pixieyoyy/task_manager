@@ -2,6 +2,7 @@
 $appName = "Task Manager";
 $taskTitle = "Вивчити основи PHP";
 $taskTimeEstimate = 3;
+$isCompleted = false;
 ?>
 <!DOCTYPE html>
 <html lang="uk">
@@ -9,6 +10,15 @@ $taskTimeEstimate = 3;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $appName ?></title>
+    <style>
+        .task-done {
+            color: #16a34a;
+            text-decoration: line-through;
+        }
+        .task-pending {
+            color: #6b7280;
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -17,7 +27,14 @@ $taskTimeEstimate = 3;
     <main>
         <h2>Список завдань</h2>
         <ul>
-            <li><?= $taskTitle ?> (орієнтовний час: <?= $taskTimeEstimate ?> год.)</li>
+            <li class="<?= $isCompleted ? 'task-done' : 'task-pending' ?>">
+                <?= $taskTitle ?> (орієнтовний час: <?= $taskTimeEstimate ?> год.)
+                <?php if ($isCompleted): ?>
+                    — ✔️ Виконано
+                <?php else: ?>
+                    — 🕒 В процесі
+                <?php endif; ?>
+            </li>
         </ul>
     </main>
 </body>
