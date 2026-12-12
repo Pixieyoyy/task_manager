@@ -17,13 +17,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Поле Опис є обов'язковим для заповнення!";
     }
 
+    if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
+        $file = $_FILES['avatar'];
+        $maxSize = 2 * 1024 * 1024;
+
+        if ($file['size'] > $maxSize) {
+            $errors[] = "Файл завеликий! Максимум 2 МБ.";
+        }
+
+        $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png'];
+
+        if (!in_array($extension, $allowed)) {
+            $errors[] = "Дозволені лише файли JPG та PNG.";
+        }
+    }
+
     if (empty($errors)) {
+        if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
+            if (!is_dir('uploads')) {
+                mkdir('uploads', 0755, true);
+            }
+            $destination = 'uploads/' . basename($_FILES['avatar']['name']);
+            move_uploaded_file($_FILES['avatar']['tmp_name'], $destination);
+        }
+
         echo "<pre>";
-        var_dump([
-            'title' => $title,
-            'description' => $description,
-            'priority' => $priority
-        ]);
+        var_dump($_POST);
+        echo "\n\n";
+        var_dump($_FILES);
         echo "</pre>";
     }
 }
@@ -62,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     <?php endif; ?>
 
-    <form action="create.php" method="POST">
+    <form action="create.php" method="POST" enctype="multipart/form-data">
         <label>Назва завдання</label>
         <input type="text" name="title" value="<?= $title ?>">
 
@@ -75,6 +97,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <option value="Medium" <?= $priority === 'Medium' ? 'selected' : '' ?>>Medium</option>
             <option value="High" <?= $priority === 'High' ? 'selected' : '' ?>>High</option>
         </select>
+
+        <label>Зображення (JPG/PNG, до 2 МБ)</label>
+        <input type="file" name="avatar" accept="image/png, image/jpeg">
 
         <button type="submit">Зберегти</button>
     </form>
