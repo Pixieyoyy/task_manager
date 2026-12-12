@@ -3,7 +3,9 @@ declare(strict_types=1);
 session_start();
 
 require_once __DIR__ . '/Task.php';
+require_once __DIR__ . '/TaskStorageInterface.php';
 require_once __DIR__ . '/TaskRepository.php';
+require_once __DIR__ . '/Exceptions.php';
 
 if (!isset($_SESSION['is_logged_in']) || $_SESSION['is_logged_in'] !== true) {
     header('Location: login.php');
@@ -11,6 +13,33 @@ if (!isset($_SESSION['is_logged_in']) || $_SESSION['is_logged_in'] !== true) {
 }
 
 $repo = new TaskRepository(__DIR__ . '/tasks.json');
+$formErrors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+
+    try {
+        if ($action === 'add') {
+            $repo->add($_POST['title'] ?? '', trim($_POST['deadline'] ?? '') ?: null);
+        }
+        if ($action === 'complete') {
+            $repo->complete((int) ($_POST['id'] ?? 0));
+        }
+        if ($action === 'delete') {
+            $repo->delete((int) ($_POST['id'] ?? 0));
+        }
+        header('Location: index.php');
+        exit;
+    } catch (ValidationException $e) {
+        $formErrors = $e->getErrors();
+    } catch (TaskNotFoundException $e) {
+        $formErrors = [$e->getMessage()];
+    } catch (Throwable $e) {
+        $formErrors = ['Сталася помилка. Спробуйте ще раз.'];
+    }
+}
+
+$tasks = $repo->findAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -63,6 +92,13 @@ $tasks = $repo->findAll();
     </div>
 
     <ul>
+        <?php if (!empty($formErrors)): ?>
+    <div style="background:#fee2e2; color:#b91c1c; padding:12px; margin-bottom:16px; border-radius:6px;">
+        <?php foreach ($formErrors as $err): ?>
+            <p><?= htmlspecialchars($err) ?></p>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
         <?php foreach ($tasks as $task): ?>
             <li class="<?= $task->isCompleted() ? 'done' : ($task->isOverdue() ? 'overdue' : '') ?>">
                 <?= htmlspecialchars($task->getTitle()) ?>

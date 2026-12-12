@@ -1,45 +1,40 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/TimestampableTrait.php';
+
 class Task
 {
+    use TimestampableTrait;
+
     public function __construct(
         public readonly int $id,
         private string $title,
         private bool $isCompleted = false,
         private ?string $deadline = null,
+        ?string $createdAt = null,
+        ?string $updatedAt = null,
     ) {
         if (empty(trim($title))) {
             throw new InvalidArgumentException('Назва завдання не може бути порожньою.');
         }
+        $this->initTimestamps($createdAt, $updatedAt);
     }
 
-    public function getTitle(): string
-    {
-        return $this->title;
-    }
-
-    public function isCompleted(): bool
-    {
-        return $this->isCompleted;
-    }
-
-    public function getDeadline(): ?string
-    {
-        return $this->deadline;
-    }
+    public function getTitle(): string { return $this->title; }
+    public function isCompleted(): bool { return $this->isCompleted; }
+    public function getDeadline(): ?string { return $this->deadline; }
 
     public function isOverdue(): bool
     {
-        if ($this->isCompleted || $this->deadline === null) {
-            return false;
-        }
+        if ($this->isCompleted || $this->deadline === null) return false;
         return strtotime($this->deadline) < time();
     }
 
     public function complete(): void
     {
         $this->isCompleted = true;
+        $this->touch();
     }
 
     public function getStatusLabel(): string
@@ -56,6 +51,8 @@ class Task
             'title' => $this->title,
             'isCompleted' => $this->isCompleted,
             'deadline' => $this->deadline,
+            'createdAt' => $this->getCreatedAt(),
+            'updatedAt' => $this->getUpdatedAt(),
         ];
     }
 
@@ -66,6 +63,8 @@ class Task
             title: $data['title'],
             isCompleted: $data['isCompleted'] ?? false,
             deadline: $data['deadline'] ?? null,
+            createdAt: $data['createdAt'] ?? null,
+            updatedAt: $data['updatedAt'] ?? null,
         );
     }
 }
