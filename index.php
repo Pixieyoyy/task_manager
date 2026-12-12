@@ -1,4 +1,5 @@
 <?php
+session_start();
 $appName = "Task Manager";
 
 $tasks = [
@@ -78,8 +79,11 @@ function getCurrentGreeting() {
 </head>
 <body>
     <header>
-        <h1><?= $appName ?></h1>
-        <p><?= getCurrentGreeting() ?></p>
+       <?php if (isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in'] === true): ?>
+    <p>Привіт, <?= $_SESSION['user_name'] ?>! <a href="logout.php">Вийти</a></p>
+<?php else: ?>
+    <p>Ви увійшли як Гість. <a href="login.php">Увійти</a></p>
+<?php endif; ?>
     </header>
     <main>
         <p><a href="create.php">Додати нове завдання</a></p>
