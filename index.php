@@ -82,6 +82,7 @@ function getCurrentGreeting() {
         <p><?= getCurrentGreeting() ?></p>
     </header>
     <main>
+        <p><a href="create.php">Додати нове завдання</a></p>
         <h2>Список завдань</h2>
         <ul>
             <?php foreach ($tasks as $task): ?>
