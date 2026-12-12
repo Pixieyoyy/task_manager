@@ -1,10 +1,40 @@
 <?php
 $appName = "Task Manager";
-$taskTitle = "Вивчити основи PHP, масиви, функції та роботу з форматуванням тексту";
-$taskTimeEstimate = 3;
-$isCompleted = false;
 
-function formatTitle($text, $maxLength = 20) {
+$tasks = [
+    [
+        'id' => 1,
+        'title' => 'Виконати лабораторну роботу №5 з масивів та циклів',
+        'priority' => 'High',
+        'is_completed' => false
+    ],
+    [
+        'id' => 2,
+        'title' => 'Повторити основи PHP',
+        'priority' => 'Medium',
+        'is_completed' => true
+    ],
+    [
+        'id' => 3,
+        'title' => 'Зробити скріншот для звіту',
+        'priority' => 'Low',
+        'is_completed' => false
+    ],
+    [
+        'id' => 4,
+        'title' => 'Закомітити зміни в GitHub',
+        'priority' => 'High',
+        'is_completed' => true
+    ],
+    [
+        'id' => 5,
+        'title' => 'Перевірити роботу циклу foreach',
+        'priority' => 'Medium',
+        'is_completed' => false
+    ]
+];
+
+function formatTitle($text, $maxLength = 30) {
     if (mb_strlen($text) > $maxLength) {
         return mb_substr($text, 0, $maxLength) . "...";
     }
@@ -39,6 +69,11 @@ function getCurrentGreeting() {
         .task-pending {
             color: #6b7280;
         }
+        .priority {
+            font-size: 0.85em;
+            margin-left: 8px;
+            color: #9ca3af;
+        }
     </style>
 </head>
 <body>
@@ -49,14 +84,17 @@ function getCurrentGreeting() {
     <main>
         <h2>Список завдань</h2>
         <ul>
-            <li class="<?= $isCompleted ? 'task-done' : 'task-pending' ?>">
-                <?= formatTitle($taskTitle) ?> (орієнтовний час: <?= $taskTimeEstimate ?> год.)
-                <?php if ($isCompleted): ?>
-                    — Виконано
-                <?php else: ?>
-                    — В процесі
-                <?php endif; ?>
-            </li>
+            <?php foreach ($tasks as $task): ?>
+                <li class="<?= $task['is_completed'] ? 'task-done' : 'task-pending' ?>">
+                    <?= formatTitle($task['title']) ?>
+                    <span class="priority">(<?= $task['priority'] ?>)</span>
+                    <?php if ($task['is_completed']): ?>
+                        — Виконано
+                    <?php else: ?>
+                        — В процесі
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
         </ul>
     </main>
 </body>
